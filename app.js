@@ -10,8 +10,15 @@ const app = express();
 app.use(bodyParser.json());
 app.use(cors());
 
+// Los datos vienen siempre de la BD: que el navegador no los reutilice desde caché (304/ETag)
+app.set('etag', false);
+app.use((req, res, next) => {
+    res.set('Cache-Control', 'no-store');
+    next();
+});
+
 app.get('/', (req, res) => {
-    return res.json({ mensaje: 'API Mundial - en memoria', code: 200 });
+    return res.json({ mensaje: 'API Mundial - PostgreSQL (Sequelize)', code: 200 });
 });
 
 app.use('/auth', usuarioRouter);

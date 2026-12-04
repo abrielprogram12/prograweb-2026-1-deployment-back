@@ -1,11 +1,20 @@
-import model from '../models/prediccion.js';
+import { Prediccion, Partido } from '../models/relaciones.js';
 import RepositoryBase from './RepositoryBase.js';
 
+// La predicción siempre se trae con su partido (JOIN resuelto por Sequelize)
+const includePartido = [{ model: Partido, as: 'partido' }];
+
 class PrediccionRepository extends RepositoryBase {
+    async findOne(id) {
+        return super.findOne(id, { include: includePartido });
+    }
+
     async findByUsuario(usuarioId) {
         try {
             return await this.model.findAll({
-                where: { usuarioId: parseInt(usuarioId) }
+                where: { usuarioId: parseInt(usuarioId) },
+                include: includePartido,
+                order: [['id', 'ASC']]
             });
         } catch (error) {
             console.log(error)
@@ -19,7 +28,8 @@ class PrediccionRepository extends RepositoryBase {
                 where: {
                     usuarioId: parseInt(usuarioId),
                     partidoId: parseInt(partidoId)
-                }
+                },
+                include: includePartido
             });
         } catch (error) {
             console.log(error)
@@ -39,6 +49,6 @@ class PrediccionRepository extends RepositoryBase {
     }
 }
 
-const repository = new PrediccionRepository(model);
+const repository = new PrediccionRepository(Prediccion);
 
 export default repository;

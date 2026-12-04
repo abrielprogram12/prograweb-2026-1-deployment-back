@@ -2,8 +2,6 @@ import jwt from 'jsonwebtoken';
 import bcrypt from 'bcryptjs';
 
 import repository from '../repositories/usuario.js';
-import prediccionRepo from '../repositories/prediccion.js';
-import partidoRepo from '../repositories/partido.js';
 import { JWT_SECRET } from '../middleware/auth.js';
 
 const generarToken = (id, nombre, correo, rol) => {
@@ -74,17 +72,16 @@ const login = async ({ correo, password }) => {
     };
 };
 
-const contarAciertos = async (usuarioId) => {
-    const predicciones = await prediccionRepo.findByUsuario(usuarioId);
+const contarAciertos = (predicciones = []) => {
     let aciertos = 0;
     let resueltas = 0;
     for (const pred of predicciones) {
-        const partido = await partidoRepo.findOne(pred.partidoId);
-        if (!partido?.marcadorReal) continue;
+        const real = pred.partido?.marcadorReal;
+        if (!real) continue;
         resueltas += 1;
         if (
-            parseInt(pred.marcadorPredicho.equipo1) === parseInt(partido.marcadorReal.equipo1) &&
-            parseInt(pred.marcadorPredicho.equipo2) === parseInt(partido.marcadorReal.equipo2)
+            parseInt(pred.marcadorPredicho.equipo1) === parseInt(real.equipo1) &&
+            parseInt(pred.marcadorPredicho.equipo2) === parseInt(real.equipo2)
         ) {
             aciertos += 1;
         }
@@ -93,11 +90,12 @@ const contarAciertos = async (usuarioId) => {
 };
 
 const listarUsuariosConAciertos = async () => {
-    const usuarios = await repository.findAll();
-    return Promise.all((usuarios ?? []).map(async (u) => ({
-        ...sanitize(u),
-        ...(await contarAciertos(u.id))
-    })));
+    const usuarios = await repository.findAllConPredicciones();
+    return usuarios.map((u) => {
+        const { predicciones, ...resto } = u.get({ plain: true });
+        const { password, ...usuario } = resto;
+        return { ...usuario, ...contarAciertos(predicciones) };
+    });
 };
 
 const usuarioService = { registrar, login, listarUsuariosConAciertos };

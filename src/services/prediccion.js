@@ -10,9 +10,10 @@ const calcularAcierto = (prediccion, marcadorReal) => {
     );
 };
 
-const enriquecer = async (prediccion) => {
+// La predicción ya llega con su partido (include de Sequelize, ver models/relaciones.js)
+const enriquecer = (prediccion) => {
     const plain = prediccion.get ? prediccion.get({ plain: true }) : prediccion;
-    const partido = partidoToApi(await partidoRepo.findOne(plain.partidoId));
+    const partido = partidoToApi(plain.partido);
     return {
         ...plain,
         partido,
@@ -22,7 +23,7 @@ const enriquecer = async (prediccion) => {
 
 const listarPorUsuario = async (usuarioId) => {
     const predicciones = await prediccionRepo.findByUsuario(usuarioId);
-    return Promise.all(predicciones.map(enriquecer));
+    return predicciones.map(enriquecer);
 };
 
 const obtenerDeUsuarioParaPartido = async (usuarioId, partidoId) => {
@@ -54,17 +55,18 @@ const crearOActualizar = async (usuarioId, partidoId, marcadorPredicho) => {
         prediccion.marcadorPredicho = marcadorLimpio;
         await prediccion.save();
     } else {
-        prediccion = await prediccionRepo.create({
+        await prediccionRepo.create({
             usuarioId: parseInt(usuarioId),
             partidoId: parseInt(partidoId),
             marcadorPredicho: marcadorLimpio
         });
+        prediccion = await prediccionRepo.findByUsuarioAndPartido(usuarioId, partidoId);
     }
 
     return {
         success: true,
         message: 'Predicción guardada.',
-        prediccion: await enriquecer(prediccion)
+        prediccion: enriquecer(prediccion)
     };
 };
 

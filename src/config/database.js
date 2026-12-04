@@ -10,9 +10,10 @@ const sequelize = url
     ? new Sequelize(url, {
         dialect: 'postgres',
         dialectModule: pg,
-        dialectOptions: {
-            ssl: { require: true, rejectUnauthorized: false }
-        },
+        // SSL solo para Postgres en la nube (Neon); un Postgres local no lo usa
+        dialectOptions: /localhost|127\.0\.0\.1/.test(url)
+            ? {}
+            : { ssl: { require: true, rejectUnauthorized: false } },
         pool: { max: 2 }
     })
     : new Sequelize('partidosdb', 'postgres', '1234', {

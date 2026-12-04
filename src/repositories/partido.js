@@ -1,4 +1,4 @@
-import model from '../models/partido.js'
+import { Partido as model } from '../models/relaciones.js'
 import RepositoryBase from './RepositoryBase.js'
 
 class PartidoRepository extends RepositoryBase {

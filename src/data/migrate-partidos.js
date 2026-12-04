@@ -1,7 +1,5 @@
 import sequelize from '../config/database.js';
-import Partido from '../models/partido.js';
-import Usuario from '../models/usuario.js';
-import Prediccion from '../models/prediccion.js';
+import { Partido, Usuario } from '../models/relaciones.js';
 
 const partidos = [
     { id: 1,  etapa: 'Grupos', equipo1: 'Argentina',    equipo2: 'Arabia Saudita', fecha: '2026-06-13', pvictoria: 0.75, pempate: 0.15, pderrota: 0.10, marcadorReal: null },

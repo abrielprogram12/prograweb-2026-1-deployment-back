@@ -3,9 +3,9 @@ class RepositoryBase {
         this.model = model;
     }
 
-    async findAll() {
+    async findAll(options = {}) {
         try {
-            return await this.model.findAll();
+            return await this.model.findAll(options);
         } catch (error) {
             console.log(error)
             return null
@@ -21,9 +21,10 @@ class RepositoryBase {
         }
     }
 
-    async findOne(id) {
+    async findOne(id, options = {}) {
         try {
             return await this.model.findOne({
+                ...options,
                 where: { id: id}
             });
         } catch (error) {
