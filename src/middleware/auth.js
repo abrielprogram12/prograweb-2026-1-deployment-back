@@ -1,6 +1,7 @@
 import jwt from 'jsonwebtoken';
 
-export const JWT_SECRET = 'zMxNgV1cjUcjKnSCOZykseZaoYvUVPBtYqBOTZmJW2P';
+// En producción definir JWT_SECRET como variable de entorno (Vercel)
+export const JWT_SECRET = process.env.JWT_SECRET || 'dev-secret-solo-local';
 
 const authMiddleware = (req, res, next) => {
     try {

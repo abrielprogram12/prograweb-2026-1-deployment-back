@@ -1,10 +1,10 @@
 import Sequelize from 'sequelize'
 import pg from 'pg'
 
-// Si existe DATABASE_URL (ej. Neon/Vercel) se usa ese connection string con SSL;
-// si no, se conecta al Postgres local de desarrollo.
+// Si existe DATABASE_URL (Neon/Vercel, configurada como variable de entorno) se usa esa cadena con SSL;
+// si no, se conecta al Postgres local de desarrollo. La cadena NO debe escribirse en el código.
 
-const url = process.env.DATABASE_URL || 'postgresql://neondb_owner:npg_pKCVMJ4Ww5Sd@ep-frosty-feather-ate187n4-pooler.c-9.us-east-1.aws.neon.tech/neondb?channel_binding=require&sslmode=require'
+const url = process.env.DATABASE_URL
 
 const sequelize = url
     ? new Sequelize(url, {
